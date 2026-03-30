@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeadStream</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0d0f14;--ink2:#3a3d4a;--ink3:#7a7e8e;
+  --bg:#f7f6f2;--bg2:#eeecea;--white:#fff;
+  --accent:#1a4cff;--accent2:#0033e0;--accent-light:#e8eeff;
+  --success:#0ea86e;--success-light:#e6f9f2;
+  --warn:#d97706;--warn-light:#fff8ed;
+  --danger:#dc2626;--danger-light:#fef2f2;
+  --border:#dddbd5;
+  --shadow:0 2px 20px rgba(13,15,20,0.07);
+  --shadow-md:0 4px 32px rgba(13,15,20,0.10);
+  --shadow-lg:0 12px 60px rgba(13,15,20,0.14);
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+.page{display:none!important}
+.page.active{display:flex!important;min-height:100vh;flex-direction:column}
+#page-login.active{display:grid!important;grid-template-columns:1fr 1fr;flex-direction:unset}
+#page-pricing.active{display:flex!important;flex-direction:column}
+#page-register.active{display:flex!important;flex-direction:column}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeUp 0.3s ease}
+
+/* ─── SHARED SIDEBAR ─── */
+.app-layout{display:flex;min-height:100vh}
+.sidebar{width:240px;min-height:100vh;background:var(--ink);display:flex;flex-direction:column;padding:28px 0;position:fixed;top:0;left:0;z-index:10}
+.sidebar-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:white;padding:0 24px 28px;letter-spacing:-0.5px;border-bottom:1px solid rgba(255,255,255,0.08);cursor:pointer}
+.sidebar-logo span{color:#5b7fff}
+.nav-section{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,0.3);padding:0 24px;margin:20px 0 8px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 24px;font-size:14px;font-weight:500;color:rgba(255,255,255,0.55);cursor:pointer;transition:all 0.15s;border-left:2px solid transparent}
+.nav-item:hover{color:white;background:rgba(255,255,255,0.05)}
+.nav-item.active{color:white;background:rgba(91,127,255,0.12);border-left-color:#5b7fff}
+.nav-icon{font-size:16px;width:20px;text-align:center}
+.nav-badge{margin-left:auto;background:#7c3aed;color:white;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px}
+.sidebar-footer{padding:20px 24px;border-top:1px solid rgba(255,255,255,0.08);margin-top:auto}
+.user-pill{display:flex;align-items:center;gap:10px;cursor:pointer}
+.user-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#5b7fff,#3b5bdb);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:white}
+.user-name{font-size:13px;color:rgba(255,255,255,0.7);font-weight:500}
+.user-plan{font-size:11px;color:rgba(255,255,255,0.35)}
+.main-content{margin-left:240px;flex:1;padding:36px 40px}
+
+/* ─── SHARED COMPONENTS ─── */
+.page-title{font-family:'Syne',sans-serif;font-weight:700;font-size:26px;letter-spacing:-0.3px;margin-bottom:4px}
+.page-sub{font-size:14px;color:var(--ink3);margin-bottom:28px}
+.section-title{font-family:'Syne',sans-serif;font-weight:700;font-size:15px;margin-bottom:16px}
+.card{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:24px;box-shadow:var(--shadow);margin-bottom:20px}
+.stat-card{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:20px 22px;box-shadow:var(--shadow)}
+.stat-label{font-size:12px;font-weight:500;color:var(--ink3);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:8px}
+.stat-val{font-family:'Syne',sans-serif;font-weight:700;font-size:26px;letter-spacing:-0.5px;color:var(--ink)}
+.stat-sub{font-size:12px;color:var(--ink3);margin-top:4px}
+.stats-row{display:grid;gap:16px;margin-bottom:24px}
+.stats-4{grid-template-columns:repeat(4,1fr)}
+.stats-3{grid-template-columns:repeat(3,1fr)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px}
+.two-col-lg{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;margin-bottom:20px}
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-paid,.badge-active{background:var(--success-light);color:#065f46}
+.badge-pending{background:var(--warn-light);color:#92400e}
+.badge-done{background:var(--bg2);color:var(--ink3)}
+.badge-ready{background:var(--accent-light);color:var(--accent)}
+.btn-sm{padding:8px 14px;border:1px solid var(--border);border-radius:8px;background:var(--white);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--ink2);cursor:pointer;transition:all 0.15s;display:inline-flex;align-items:center;gap:6px}
+.btn-sm:hover{background:var(--bg2)}
+.btn-sm.primary{background:var(--accent);color:white;border-color:var(--accent)}
+.btn-sm.primary:hover{background:var(--accent2)}
+.btn-sm.danger{background:var(--danger-light);color:var(--danger);border-color:#fecaca}
+.btn-primary-full{width:100%;height:46px;background:var(--accent);color:white;border:none;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all 0.15s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-primary-full:hover{background:var(--accent2)}
+.btn-primary-full:disabled{background:var(--border);color:var(--ink3);cursor:not-allowed}
+.form-row{margin-bottom:16px}
+.form-row label{display:block;font-size:11px;font-weight:600;letter-spacing:0.4px;text-transform:uppercase;color:var(--ink3);margin-bottom:5px}
+.form-row input,.form-row select,.form-row textarea{width:100%;padding:0 12px;border:1.5px solid var(--border);border-radius:9px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--ink);background:var(--white);outline:none;transition:border-color 0.15s;height:42px}
+.form-row textarea{height:100px;padding:10px 12px;resize:vertical;line-height:1.6}
+.form-row input:focus,.form-row select:focus,.form-row textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(26,76,255,0.08)}
+.form-row input::placeholder{color:var(--ink3)}
+.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+table{width:100%;border-collapse:collapse}
+thead th{font-size:11px;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;color:var(--ink3);padding:8px 12px;text-align:left;border-bottom:1px solid var(--border)}
+tbody tr{border-bottom:1px solid var(--bg2);transition:background 0.1s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--bg)}
+tbody td{padding:11px 12px;font-size:13px;color:var(--ink2);vertical-align:middle}
+tbody td:first-child{font-weight:500;color:var(--ink)}
+.alert-info{background:var(--accent-light);border:1px solid #c5d0ff;border-radius:10px;padding:14px 16px;font-size:13px;color:#1a2e80;margin-bottom:20px;display:flex;align-items:center;gap:10px}
+.alert-warn{background:var(--warn-light);border:1px solid #fde68a;border-radius:10px;padding:14px 16px;font-size:13px;color:#78350f;margin-bottom:20px;display:flex;align-items:center;gap:10px;justify-content:space-between}
+.chip-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.chip{padding:9px 8px;border:2px solid var(--border);border-radius:8px;background:var(--white);font-size:13px;font-weight:500;color:var(--ink2);cursor:pointer;text-align:center;transition:all 0.15s;user-select:none}
+.chip:hover{border-color:#aab8ff;color:var(--accent)}
+.chip.selected{border-color:var(--accent);background:var(--accent);color:white}
+.toggle{position:relative;width:40px;height:22px;background:var(--border);border-radius:11px;cursor:pointer;transition:background 0.2s;flex-shrink:0}
+.toggle.on{background:var(--accent)}
+.toggle-thumb{position:absolute;top:3px;left:3px;width:16px;height:16px;background:white;border-radius:50%;transition:transform 0.2s;box-shadow:0 1px 3px rgba(0,0,0,0.15)}
+.toggle.on .toggle-thumb{transform:translateX(18px)}
+.success-flash{display:none;padding:10px 14px;background:var(--success-light);border:1px solid #6ee7b7;border-radius:8px;font-size:13px;color:#065f46;margin-top:10px;text-align:center}
+
+/* ─── NAV TOP BAR ─── */
+.topbar{background:var(--white);border-bottom:1px solid var(--border);padding:18px 48px;display:flex;align-items:center;justify-content:space-between}
+.topbar-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;letter-spacing:-0.5px;cursor:pointer}
+.topbar-logo span{color:var(--accent)}
+.topbar-right{display:flex;align-items:center;gap:16px;font-size:13px;color:var(--ink3)}
+.topbar-right a{color:var(--accent);text-decoration:none;font-weight:500;cursor:pointer}
+.topbar-right a:hover{text-decoration:underline}
+
+/* ═══════════════════════════════
+   PAGE: LOGIN
+═══════════════════════════════ */
+#page-login .login-left{background:var(--ink);display:flex;flex-direction:column;justify-content:space-between;padding:48px;position:relative;overflow:hidden;min-height:100vh}
+#page-login .login-right{display:flex;align-items:center;justify-content:center;padding:48px 40px;background:var(--bg);min-height:100vh}
+.login-left{background:var(--ink);display:flex;flex-direction:column;justify-content:space-between;padding:48px;position:relative;overflow:hidden}
+.login-left::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 20% 50%,rgba(26,76,255,0.15),transparent 60%);pointer-events:none}
+.login-left-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:24px;color:white;letter-spacing:-0.5px;position:relative;z-index:1}
+.login-left-logo span{color:#5b7fff}
+.login-left-content{position:relative;z-index:1}
+.login-left-title{font-family:'Syne',sans-serif;font-weight:800;font-size:38px;letter-spacing:-1.5px;line-height:1.1;color:white;margin-bottom:16px}
+.login-left-title em{font-style:normal;color:#5b7fff}
+.login-left-sub{font-size:15px;color:rgba(255,255,255,0.4);line-height:1.7;margin-bottom:36px}
+.stat-pills{display:flex;flex-direction:column;gap:10px}
+.stat-pill{display:flex;align-items:center;gap:12px;padding:14px 18px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);border-radius:12px}
+.stat-pill-icon{width:36px;height:36px;border-radius:8px;background:rgba(91,127,255,0.2);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.stat-pill-text{font-size:13px;color:rgba(255,255,255,0.5);line-height:1.4}
+.stat-pill-text strong{color:white;display:block;font-size:14px;font-weight:600;margin-bottom:1px}
+.login-left-footer{font-size:12px;color:rgba(255,255,255,0.18);position:relative;z-index:1}
+.login-right{display:flex;align-items:center;justify-content:center;padding:48px 40px;background:var(--bg)}
+.login-box{width:100%;max-width:400px;animation:fadeUp 0.35s ease}
+.login-title{font-family:'Syne',sans-serif;font-weight:700;font-size:26px;letter-spacing:-0.5px;margin-bottom:6px}
+.login-sub{font-size:13px;color:var(--ink3);margin-bottom:28px}
+.login-sub span{color:var(--accent);cursor:pointer;font-weight:500}
+.login-sub span:hover{text-decoration:underline}
+.login-btn{width:100%;height:48px;background:var(--accent);color:white;border:none;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer;transition:all 0.15s;margin-top:8px}
+.login-btn:hover{background:var(--accent2)}
+.login-demo{text-align:center;font-size:12px;color:var(--ink3);margin-top:16px;padding:10px;background:var(--bg2);border-radius:8px}
+.login-demo strong{color:var(--ink)}
+.login-error{display:none;padding:10px 12px;background:var(--danger-light);border:1px solid #fecaca;border-radius:8px;font-size:13px;color:#b91c1c;margin-bottom:12px}
+.trust-row{display:flex;justify-content:center;gap:16px;margin-top:16px;flex-wrap:wrap}
+.trust-item{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--ink3)}
+
+/* ═══════════════════════════════
+   PAGE: REGISTER (kayıt)
+═══════════════════════════════ */
+#page-register{flex-direction:column}
+#page-register.active{display:flex}
+.reg-nav{background:var(--white);border-bottom:1px solid var(--border);padding:18px 48px;display:flex;align-items:center;justify-content:space-between}
+.reg-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;cursor:pointer}
+.reg-logo span{color:var(--accent)}
+.reg-hint{font-size:13px;color:var(--ink3)}
+.reg-hint span{color:var(--accent);cursor:pointer;font-weight:500}
+.stepper{display:flex;align-items:center;justify-content:center;gap:0;padding:24px 48px 0}
+.step{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--ink3)}
+.step.active{color:var(--accent)}
+.step.done{color:var(--success)}
+.step-num{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;background:var(--white)}
+.step.active .step-num{border-color:var(--accent);background:var(--accent);color:white}
+.step.done .step-num{border-color:var(--success);background:var(--success);color:white}
+.step-line{width:50px;height:1.5px;background:var(--border);margin:0 4px}
+.step-line.done{background:var(--success)}
+.reg-main{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:36px 24px 60px}
+.reg-screen{display:none;width:100%;animation:fadeUp 0.3s ease}
+.reg-screen.active{display:block}
+.reg-screen-wide{max-width:760px}
+.reg-screen-mid{max-width:520px}
+.screen-hd{font-family:'Syne',sans-serif;font-weight:700;font-size:26px;letter-spacing:-0.5px;margin-bottom:6px}
+.screen-sub{font-size:14px;color:var(--ink3);margin-bottom:28px;line-height:1.6}
+.reg-card{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:28px;box-shadow:var(--shadow)}
+.plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px}
+.plan-card{background:var(--white);border:2px solid var(--border);border-radius:16px;padding:22px 18px;cursor:pointer;transition:all 0.2s;position:relative;overflow:hidden}
+.plan-card:hover{border-color:#aab8ff;transform:translateY(-2px);box-shadow:var(--shadow)}
+.plan-card.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),var(--shadow)}
+.plan-card.pop{border-color:var(--accent)}
+.pop-badge{position:absolute;top:0;right:0;background:var(--accent);color:white;font-size:10px;font-weight:700;padding:5px 12px;border-bottom-left-radius:10px;text-transform:uppercase;letter-spacing:0.4px}
+.plan-name{font-family:'Syne',sans-serif;font-weight:700;font-size:17px;margin-bottom:4px}
+.plan-price{font-family:'Syne',sans-serif;font-weight:800;font-size:30px;letter-spacing:-1px;line-height:1;margin-bottom:4px}
+.plan-price span{font-size:13px;font-weight:400;color:var(--ink3)}
+.plan-tagline{font-size:12px;color:var(--ink3);margin-bottom:16px;line-height:1.4}
+.plan-feats{list-style:none;display:flex;flex-direction:column;gap:7px}
+.plan-feats li{font-size:13px;color:var(--ink2);display:flex;align-items:center;gap:7px}
+.feat-ok{color:var(--success);font-weight:700;flex-shrink:0}
+.plan-radio{width:18px;height:18px;border-radius:50%;border:2px solid var(--border);margin:14px auto 0;display:flex;align-items:center;justify-content:center;transition:border-color 0.2s}
+.plan-card.sel .plan-radio{border-color:var(--accent)}
+.plan-radio-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);opacity:0;transition:opacity 0.2s}
+.plan-card.sel .plan-radio-dot{opacity:1}
+.commit-notice{background:var(--accent-light);border:1px solid #c5d0ff;border-radius:10px;padding:12px 16px;font-size:13px;color:#1a2e80;margin-bottom:18px;display:flex;align-items:flex-start;gap:8px;line-height:1.5}
+.counter-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--bg);border-radius:8px;font-size:13px;margin-bottom:12px}
+.counter-used{font-weight:600;color:var(--accent)}
+.btn-back{background:none;border:none;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--ink3);cursor:pointer;padding:0;display:flex;align-items:center;gap:6px;margin-bottom:20px;transition:color 0.15s}
+.btn-back:hover{color:var(--ink)}
+.trust-badges{display:flex;gap:14px;margin-top:18px;justify-content:center;flex-wrap:wrap}
+.tb{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--ink3)}
+.terms-row{display:flex;align-items:flex-start;gap:8px;margin:16px 0;font-size:13px;color:var(--ink3);line-height:1.5}
+.terms-row input{width:16px;height:16px;margin-top:1px;accent-color:var(--accent);cursor:pointer;flex-shrink:0}
+.terms-row span{color:var(--accent);cursor:pointer}
+/* success */
+.success-screen{text-align:center;max-width:480px;margin:0 auto}
+.success-icon-big{width:72px;height:72px;border-radius:50%;background:var(--success-light);margin:0 auto 20px;display:flex;align-items:center;justify-content:center;font-size:32px}
+.preview-card{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:18px;margin:20px 0;text-align:left;box-shadow:var(--shadow)}
+.preview-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--bg2);font-size:13px}
+.preview-row:last-child{border-bottom:none}
+.preview-label{color:var(--ink3)}
+.preview-val{font-weight:500}
+
+/* ═══════════════════════════════
+   PAGE: DASHBOARD
+═══════════════════════════════ */
+.tl-item{display:flex;gap:12px;padding-bottom:18px;position:relative}
+.tl-item:last-child{padding-bottom:0}
+.tl-item:not(:last-child)::before{content:'';position:absolute;left:14px;top:30px;width:1px;height:calc(100% - 10px);background:var(--border)}
+.tl-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;z-index:1}
+.tl-dot.done{background:var(--success-light);border:1.5px solid var(--success)}
+.tl-dot.active{background:var(--accent-light);border:1.5px solid var(--accent)}
+.tl-dot.pending{background:var(--bg2);border:1.5px solid var(--border)}
+.tl-title{font-size:13px;font-weight:500;margin-bottom:2px}
+.tl-date{font-size:12px;color:var(--ink3)}
+.dl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.dl-card{border:1px solid var(--border);border-radius:10px;padding:14px;cursor:pointer;transition:all 0.15s;display:flex;flex-direction:column;gap:6px}
+.dl-card:hover{border-color:var(--accent);background:var(--accent-light);transform:translateY(-1px)}
+.dl-card.disabled{opacity:0.4;cursor:not-allowed;pointer-events:none}
+.dl-week{font-size:11px;color:var(--ink3);font-weight:500}
+.dl-count{font-size:18px;font-weight:700;font-family:'Syne',sans-serif}
+.dl-count span{font-size:11px;font-weight:400;color:var(--ink3)}
+.dl-btn{font-size:12px;color:var(--accent);font-weight:500;display:flex;align-items:center;gap:4px}
+.status-dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:5px}
+.dot-green{background:var(--success)}
+.dot-amber{background:var(--warn)}
+.dot-gray{background:#c0bdb5}
+
+/* ═══════════════════════════════
+   PAGE: ADMIN
+═══════════════════════════════ */
+.admin-sidebar .sidebar{background:#1a0a3c}
+.admin-sidebar .sidebar-logo span{color:#a78bfa}
+.admin-badge-pill{margin:0 24px 20px;padding:4px 10px;background:rgba(124,58,237,0.25);border:1px solid rgba(124,58,237,0.4);border-radius:6px;font-size:11px;font-weight:600;color:#a78bfa;letter-spacing:0.5px;text-transform:uppercase;display:inline-block}
+.admin-sidebar .nav-item.active{background:rgba(124,58,237,0.15);border-left-color:#7c3aed}
+.upload-zone{border:2px dashed var(--border);border-radius:12px;padding:28px;text-align:center;cursor:pointer;transition:all 0.2s;background:var(--bg);margin-bottom:14px}
+.upload-zone:hover{border-color:var(--accent);background:var(--accent-light)}
+.notif-item{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);transition:background 0.15s;cursor:pointer;margin-bottom:8px}
+.notif-item:hover{background:var(--bg2)}
+.notif-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.notif-blue{background:var(--accent-light)}
+.notif-green{background:var(--success-light)}
+.notif-amber{background:var(--warn-light)}
+.notif-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);margin-top:5px;flex-shrink:0}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.filter-chip{padding:6px 12px;border:1px solid var(--border);border-radius:20px;font-size:12px;font-weight:500;color:var(--ink3);cursor:pointer;transition:all 0.15s;background:var(--white)}
+.filter-chip:hover,.filter-chip.active{border-color:#7c3aed;color:#7c3aed;background:#f5f3ff}
+.icon-btn{width:30px;height:30px;border:1px solid var(--border);border-radius:6px;background:var(--white);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:14px;transition:all 0.15s;margin-right:4px}
+.icon-btn:hover{background:var(--bg2)}
+
+/* ═══════════════════════════════
+   PAGE: PRICING
+═══════════════════════════════ */
+#page-pricing.active{display:flex;flex-direction:column}
+.pricing-hero{text-align:center;padding:70px 24px 50px;max-width:660px;margin:0 auto}
+.eyebrow{display:inline-block;padding:5px 14px;background:var(--accent-light);border:1px solid #c5d0ff;border-radius:20px;font-size:12px;font-weight:600;color:var(--accent);letter-spacing:0.4px;margin-bottom:18px;text-transform:uppercase}
+.pricing-title{font-family:'Syne',sans-serif;font-weight:800;font-size:44px;letter-spacing:-1.5px;line-height:1.1;margin-bottom:14px}
+.pricing-title em{font-style:normal;color:var(--accent)}
+.pricing-sub{font-size:16px;color:var(--ink3);line-height:1.7;margin-bottom:28px}
+.billing-toggle{display:flex;align-items:center;justify-content:center;gap:12px;font-size:14px;color:var(--ink3)}
+.toggle-track{position:relative;width:44px;height:24px;background:var(--border);border-radius:12px;cursor:pointer;transition:background 0.2s}
+.toggle-track.on{background:var(--accent)}
+.toggle-th{position:absolute;top:3px;left:3px;width:18px;height:18px;background:white;border-radius:50%;transition:transform 0.2s;box-shadow:0 1px 4px rgba(0,0,0,0.15)}
+.toggle-track.on .toggle-th{transform:translateX(20px)}
+.discount-pill{background:var(--success-light);color:#065f46;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:600}
+.pricing-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:1060px;margin:0 auto;padding:0 24px 60px}
+.p-card{background:var(--white);border:2px solid var(--border);border-radius:20px;padding:28px 24px;position:relative;transition:transform 0.2s,box-shadow 0.2s}
+.p-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md)}
+.p-card.featured{border-color:var(--accent);background:var(--ink);transform:scale(1.03)}
+.p-card.featured:hover{transform:scale(1.03) translateY(-4px)}
+.p-pop-tag{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--accent);color:white;padding:4px 16px;border-radius:20px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;white-space:nowrap}
+.p-name{font-family:'Syne',sans-serif;font-weight:700;font-size:18px;margin-bottom:6px}
+.p-card.featured .p-name{color:white}
+.p-tagline{font-size:13px;color:var(--ink3);margin-bottom:20px;line-height:1.5}
+.p-card.featured .p-tagline{color:rgba(255,255,255,0.4)}
+.p-price{font-family:'Syne',sans-serif;font-weight:800;font-size:38px;letter-spacing:-1px;line-height:1;margin-bottom:4px}
+.p-card.featured .p-price{color:white}
+.p-period{font-size:14px;color:var(--ink3);margin-bottom:4px}
+.p-card.featured .p-period{color:rgba(255,255,255,0.4)}
+.p-annual{font-size:12px;color:var(--success);font-weight:500;margin-bottom:20px;min-height:16px}
+.p-card.featured .p-annual{color:#6ee7b7}
+.p-divider{height:1px;background:var(--border);margin-bottom:18px}
+.p-card.featured .p-divider{background:rgba(255,255,255,0.12)}
+.p-feats{list-style:none;display:flex;flex-direction:column;gap:9px;margin-bottom:24px}
+.p-feats li{font-size:13px;display:flex;align-items:flex-start;gap:8px;color:var(--ink2)}
+.p-card.featured .p-feats li{color:rgba(255,255,255,0.65)}
+.p-check{color:var(--success);font-weight:700;flex-shrink:0;margin-top:1px}
+.p-card.featured .p-check{color:#6ee7b7}
+.p-cta{display:block;width:100%;height:46px;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;text-align:center;line-height:46px;border:2px solid var(--border);color:var(--ink);background:var(--white);transition:all 0.15s}
+.p-cta:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light)}
+.p-card.featured .p-cta{background:var(--accent);border-color:var(--accent);color:white}
+.p-card.featured .p-cta:hover{background:var(--accent2);border-color:var(--accent2)}
+.commit-msg{text-align:center;font-size:13px;color:var(--ink3);padding:0 24px 40px;max-width:700px;margin:0 auto}
+.faq-wrap{max-width:680px;margin:0 auto;padding:0 24px 60px}
+.faq-title{font-family:'Syne',sans-serif;font-weight:700;font-size:26px;letter-spacing:-0.5px;text-align:center;margin-bottom:28px}
+.faq-item{border:1px solid var(--border);border-radius:12px;margin-bottom:8px;overflow:hidden;background:var(--white)}
+.faq-q{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;cursor:pointer;font-size:14px;font-weight:500;transition:background 0.15s}
+.faq-q:hover{background:var(--bg)}
+.faq-arr{color:var(--ink3);transition:transform 0.2s;font-size:18px}
+.faq-item.open .faq-arr{transform:rotate(45deg)}
+.faq-a{display:none;padding:0 18px 16px;font-size:13px;color:var(--ink3);line-height:1.7}
+.faq-item.open .faq-a{display:block}
+.cta-banner{background:var(--ink);margin:0 24px 60px;border-radius:20px;padding:52px;text-align:center;max-width:1012px;margin-left:auto;margin-right:auto}
+.cta-banner-title{font-family:'Syne',sans-serif;font-weight:800;font-size:34px;letter-spacing:-1px;color:white;margin-bottom:10px}
+.cta-banner-sub{font-size:15px;color:rgba(255,255,255,0.45);margin-bottom:28px}
+.cta-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.cta-btn-p{padding:13px 28px;background:var(--accent);color:white;border:none;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:background 0.15s}
+.cta-btn-p:hover{background:var(--accent2)}
+.cta-btn-o{padding:13px 28px;background:transparent;color:white;border:1.5px solid rgba(255,255,255,0.25);border-radius:12px;font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;transition:all 0.15s}
+.cta-btn-o:hover{border-color:rgba(255,255,255,0.5)}
+
+/* ═══════════════════════════════
+   PAGE: PROFIL tabs
+═══════════════════════════════ */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:24px}
+.tab{padding:10px 18px;font-size:14px;font-weight:500;color:var(--ink3);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.15s;margin-bottom:-1px}
+.tab:hover{color:var(--ink)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-panel{display:none}
+.tab-panel.active{display:block;animation:fadeUp 0.25s ease}
+.notif-row{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--border)}
+.notif-row:last-child{border-bottom:none}
+.notif-info h4{font-size:14px;font-weight:500;margin-bottom:2px}
+.notif-info p{font-size:12px;color:var(--ink3)}
+.security-item{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border)}
+.security-item:last-child{border-bottom:none}
+.sec-left h4{font-size:14px;font-weight:500;margin-bottom:3px}
+.sec-left p{font-size:12px;color:var(--ink3)}
+.sec-badge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-on{background:var(--success-light);color:#065f46}
+.badge-off{background:var(--bg2);color:var(--ink3)}
+.danger-zone{background:var(--danger-light);border:1px solid #fecaca;border-radius:14px;padding:22px}
+.danger-zone-title{font-family:'Syne',sans-serif;font-weight:700;font-size:15px;color:var(--danger);margin-bottom:8px}
+.danger-zone-text{font-size:13px;color:#7f1d1d;line-height:1.6;margin-bottom:14px}
+.big-avatar{width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,#1a4cff,#5b7fff);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:22px;color:white;flex-shrink:0}
+.avatar-row{display:flex;align-items:center;gap:18px;margin-bottom:22px;padding-bottom:22px;border-bottom:1px solid var(--border)}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.info-cell{padding:11px 0;border-bottom:1px solid var(--border)}
+.info-cell:nth-child(even){padding-left:20px}
+.info-cell:nth-last-child(-n+2){border-bottom:none}
+.info-label{font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:3px}
+.info-val{font-size:14px;font-weight:500}
+</style>
+</head>
+<body>
+
+<!-- ═══════ PAGE: LOGIN ═══════ -->
+<div class="page" id="page-login">
+  <div class="login-left">
+    <div class="login-left-logo">Lead<span>Stream</span></div>
+    <div class="login-left-content">
+      <h1 class="login-left-title">Müşteriniz<br>sizi <em>bekliyor.</em></h1>
+      <p class="login-left-sub">Haftalık görüşme notlu lead datası — istediğiniz ülke ve sektörde, her hafta teslim.</p>
+      <div class="stat-pills">
+        <div class="stat-pill"><div class="stat-pill-icon">📦</div><div class="stat-pill-text"><strong>20–30 lead / hafta</strong>Görüşme notlarıyla hazır data</div></div>
+        <div class="stat-pill"><div class="stat-pill-icon">🌍</div><div class="stat-pill-text"><strong>12+ ülke kapsamı</strong>Avrupa, Körfez, Türkiye ve daha fazlası</div></div>
+        <div class="stat-pill"><div class="stat-pill-icon">⚡</div><div class="stat-pill-text"><strong>3–5 iş günü</strong>Kayıttan ilk teslikata kadar</div></div>
+      </div>
+    </div>
+    <div class="login-left-footer">© 2026 LeadStream · KVKK uyumlu</div>
+  </div>
+  <div class="login-right">
+    <div class="login-box">
+      <div class="login-title">Tekrar hoş geldiniz</div>
+      <div class="login-sub">Hesabınız yok mu? <span onclick="go('register')">Ücretsiz kayıt →</span></div>
+      <div class="login-error" id="login-err">E-posta veya şifre hatalı.</div>
+      <div class="form-row"><label>E-posta</label><input type="email" id="li-email" placeholder="ahmet@sirket.com"></div>
+      <div class="form-row"><label>Şifre</label><input type="password" id="li-pw" placeholder="••••••••"></div>
+      <button class="login-btn" id="li-btn" onclick="doLogin()">Giriş Yap →</button>
+      <div class="login-demo">Demo: <strong><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="d7b3b2bab897bbb2b6b3a4a3a5b2b6baf9b4b8ba">[email&#160;protected]</a></strong> / <strong>demo1234</strong></div>
+      <div class="trust-row">
+        <div class="trust-item">🔒 SSL şifreli</div>
+        <div class="trust-item">✅ KVKK uyumlu</div>
+        <div class="trust-item">🛡 Güvenli</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ PAGE: REGISTER ═══════ -->
+<div class="page" id="page-register">
+  <nav class="reg-nav">
+    <div class="reg-logo" onclick="go('pricing')">Lead<span>Stream</span></div>
+    <div class="reg-hint">Hesabın var mı? <span onclick="go('login')">Giriş yap</span></div>
+  </nav>
+  <div class="stepper" id="reg-stepper">
+    <div class="step active" id="rs1"><div class="step-num">1</div><span>Hesap</span></div>
+    <div class="step-line" id="rl1"></div>
+    <div class="step" id="rs2"><div class="step-num">2</div><span>Plan</span></div>
+    <div class="step-line" id="rl2"></div>
+    <div class="step" id="rs3"><div class="step-num">3</div><span>Ülke & Sektör</span></div>
+    <div class="step-line" id="rl3"></div>
+    <div class="step" id="rs4"><div class="step-num">✓</div><span>Hazır</span></div>
+  </div>
+  <div class="reg-main">
+    <!-- Step 1 -->
+    <div class="reg-screen reg-screen-mid active" id="rs-1">
+      <div class="screen-hd">Hesabınızı oluşturun</div>
+      <div class="screen-sub">LeadStream'e hoş geldiniz. Dakikalar içinde hazır olun.</div>
+      <div class="reg-card">
+        <div class="form-row-2">
+          <div class="form-row"><label>Ad</label><input placeholder="Ahmet"></div>
+          <div class="form-row"><label>Soyad</label><input placeholder="Yılmaz"></div>
+        </div>
+        <div class="form-row"><label>Şirket Adı</label><input placeholder="Yılmaz Sigorta Ltd."></div>
+        <div class="form-row"><label>İş E-postası</label><input type="email" placeholder="ahmet@sirket.com"></div>
+        <div class="form-row"><label>Telefon</label><input type="tel" placeholder="+90 532 000 00 00"></div>
+        <div class="form-row"><label>Şifre</label><input type="password" placeholder="En az 8 karakter"></div>
+        <div class="terms-row"><input type="checkbox" id="terms-cb"><label for="terms-cb"><span>Kullanım Koşulları</span> ve <span>Gizlilik Politikası</span>'nı kabul ediyorum.</label></div>
+        <button class="btn-primary-full" onclick="regStep(2)">Devam et →</button>
+      </div>
+      <div class="trust-badges"><div class="tb">🔒 SSL</div><div class="tb">✅ KVKK</div><div class="tb">🚀 Hemen aktif</div></div>
+    </div>
+    <!-- Step 2 -->
+    <div class="reg-screen reg-screen-wide" id="rs-2">
+      <button class="btn-back" onclick="regStep(1)">← Geri</button>
+      <div class="screen-hd">Planınızı seçin</div>
+      <div class="screen-sub">En az 6 aylık taahhüt — istediğiniz zaman yükseltin.</div>
+      <div class="commit-notice">ℹ️ <span>Tüm planlar <strong>6 ay minimum taahhüt</strong> gerektirir. Aylık ödeme yaparsınız.</span></div>
+      <div class="plan-grid">
+        <div class="plan-card" id="pc-start" onclick="selPlan('start')">
+          <div class="plan-name">Başlangıç</div>
+          <div class="plan-price">₺10.000 <span>/ ay</span></div>
+          <div class="plan-tagline">Küçük ekipler için giriş noktası</div>
+          <ul class="plan-feats">
+            <li><span class="feat-ok">✓</span> 20 lead / hafta</li>
+            <li><span class="feat-ok">✓</span> Sınırsız ülke</li>
+            <li><span class="feat-ok">✓</span> Görüşme notları</li>
+            <li><span class="feat-ok">✓</span> E-posta + platform</li>
+          </ul>
+          <div class="plan-radio"><div class="plan-radio-dot"></div></div>
+        </div>
+        <div class="plan-card pop sel" id="pc-growth" onclick="selPlan('growth')">
+          <div class="pop-badge">Popüler</div>
+          <div class="plan-name">Büyüme</div>
+          <div class="plan-price">₺15.000 <span>/ ay</span></div>
+          <div class="plan-tagline">Büyüyen satış ekipleri için</div>
+          <ul class="plan-feats">
+            <li><span class="feat-ok">✓</span> 20 lead / hafta</li>
+            <li><span class="feat-ok">✓</span> 3 ülke seçimi</li>
+            <li><span class="feat-ok">✓</span> Sektör filtresi</li>
+            <li><span class="feat-ok">✓</span> E-posta + platform</li>
+          </ul>
+          <div class="plan-radio"><div class="plan-radio-dot"></div></div>
+        </div>
+        <div class="plan-card" id="pc-pro" onclick="selPlan('pro')">
+          <div class="plan-name">Pro</div>
+          <div class="plan-price">₺20.000 <span>/ ay</span></div>
+          <div class="plan-tagline">Tam güç — sınır yok</div>
+          <ul class="plan-feats">
+            <li><span class="feat-ok">✓</span> 30 lead / hafta</li>
+            <li><span class="feat-ok">✓</span> Sınırsız ülke</li>
+            <li><span class="feat-ok">✓</span> Sınırsız sektör</li>
+            <li><span class="feat-ok">✓</span> Öncelikli destek</li>
+          </ul>
+          <div class="plan-radio"><div class="plan-radio-dot"></div></div>
+        </div>
+      </div>
+      <button class="btn-primary-full" style="max-width:760px" onclick="regStep(3)">Bu planla devam et →</button>
+    </div>
+    <!-- Step 3 -->
+    <div class="reg-screen reg-screen-mid" id="rs-3">
+      <button class="btn-back" onclick="regStep(2)">← Geri</button>
+      <div class="screen-hd">Ülke & Sektör</div>
+      <div class="screen-sub" id="rs3-hint">Büyüme planında <strong>3 ülke</strong> ve istediğiniz sektörleri seçebilirsiniz.</div>
+      <div class="reg-card">
+        <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.4px;color:var(--ink3);margin-bottom:8px">Ülke Seçimi <span id="rs3-limit" style="color:var(--accent);font-size:10px;text-transform:none;font-weight:500"></span></div>
+        <div class="chip-grid" id="rs3-countries">
+          <div class="chip" onclick="toggleReg(this,'country')">🇹🇷 Türkiye</div>
+          <div class="chip" onclick="toggleReg(this,'country')">🇩🇪 Almanya</div>
+          <div class="chip" onclick="toggleReg(this,'country')">🇳🇱 Hollanda</div>
+          <div class="chip" onclick="toggleReg(this,'country')">🇬🇧 İngiltere</div>
+          <div class="chip" onclick="toggleReg(this,'country')">🇫🇷 Fransa</div>
+          <div class="chip" onclick="toggleReg(this,'country')">🇧🇪 Belçika</div>
+          <div class="chip" onclick="toggleReg(this,'country')">🇦🇹 Avusturya</div>
+          <div class="chip" onclick="toggleReg(this,'country')">🇨🇭 İsviçre</div>
+          <div class="chip" onclick="toggleReg(this,'country')">🇸🇦 S. Arabistan</div>
+          <div class="chip" onclick="toggleReg(this,'country')">🇦🇪 BAE</div>
+          <div class="chip" onclick="toggleReg(this,'country')">🇺🇸 ABD</div>
+          <div class="chip" onclick="toggleReg(this,'country')">🇦🇺 Avustralya</div>
+        </div>
+        <div id="rs3-sector-wrap" style="display:none">
+          <div style="height:1px;background:var(--border);margin:14px 0"></div>
+          <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.4px;color:var(--ink3);margin-bottom:8px">Sektör Seçimi <span style="font-size:10px;text-transform:none;font-weight:400;color:var(--ink3)">(isteğe bağlı)</span></div>
+          <div class="chip-grid">
+            <div class="chip" onclick="this.classList.toggle('selected')">Sigorta</div>
+            <div class="chip" onclick="this.classList.toggle('selected')">Finans</div>
+            <div class="chip" onclick="this.classList.toggle('selected')">Gayrimenkul</div>
+            <div class="chip" onclick="this.classList.toggle('selected')">Sağlık</div>
+            <div class="chip" onclick="this.classList.toggle('selected')">Eğitim</div>
+            <div class="chip" onclick="this.classList.toggle('selected')">Teknoloji</div>
+            <div class="chip" onclick="this.classList.toggle('selected')">Lojistik</div>
+            <div class="chip" onclick="this.classList.toggle('selected')">Tüm Sektörler</div>
+          </div>
+        </div>
+        <div style="height:1px;background:var(--border);margin:14px 0"></div>
+        <div id="rs3-counter" style="font-size:13px;color:var(--ink3);text-align:center;margin-bottom:14px"><strong style="color:var(--accent)">0</strong> ülke seçildi</div>
+        <button class="btn-primary-full" id="rs3-btn" onclick="regStep(4)" disabled>Devam et →</button>
+      </div>
+    </div>
+    <!-- Step 4: Success -->
+    <div class="reg-screen reg-screen-mid" id="rs-4">
+      <div class="success-screen">
+        <div class="success-icon-big">🎉</div>
+        <div class="screen-hd">Hesabınız hazır!</div>
+        <div class="screen-sub">LeadStream'e hoş geldiniz. İlk lead datanız 3–5 iş günü içinde iletilecek.</div>
+        <div class="preview-card">
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px;margin-bottom:12px">Hesap Özeti</div>
+          <div class="preview-row"><span class="preview-label">Plan</span><span class="preview-val" id="sum-plan">Büyüme — ₺15.000/ay</span></div>
+          <div class="preview-row"><span class="preview-label">Taahhüt</span><span class="preview-val">6 ay</span></div>
+          <div class="preview-row"><span class="preview-label">İlk Teslimat</span><span class="preview-val">~3–5 iş günü</span></div>
+          <div class="preview-row"><span class="preview-label">Durum</span><span class="preview-val"><span class="badge badge-active">Aktif</span></span></div>
+        </div>
+        <button class="btn-primary-full" onclick="go('dashboard')">Dashboard'a Git →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ PAGE: DASHBOARD ═══════ -->
+<div class="page" id="page-dashboard">
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-logo" onclick="go('dashboard')">Lead<span>Stream</span></div>
+      <nav>
+        <div class="nav-section">Genel</div>
+        <div class="nav-item active"><span class="nav-icon">📊</span> Dashboard</div>
+        <div class="nav-item" onclick="go('dashboard')"><span class="nav-icon">📦</span> Lead Datam</div>
+        <div class="nav-item" onclick="go('dashboard')"><span class="nav-icon">⬇️</span> İndirmeler</div>
+        <div class="nav-section">Hesap</div>
+        <div class="nav-item" onclick="go('abonelik')"><span class="nav-icon">📋</span> Aboneliğim</div>
+        <div class="nav-item" onclick="go('abonelik')"><span class="nav-icon">🌍</span> Bölge & Sektör</div>
+        <div class="nav-item" onclick="go('faturalar')"><span class="nav-icon">💳</span> Faturalar</div>
+        <div class="nav-item" onclick="go('profil')"><span class="nav-icon">👤</span> Profil & Ayarlar</div>
+        <div class="nav-section">Destek</div>
+        <div class="nav-item" onclick="go('destek')"><span class="nav-icon">💬</span> Destek Talebi</div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-pill" onclick="go('profil')">
+          <div class="user-avatar">AY</div>
+          <div><div class="user-name">Ahmet Yılmaz</div><div class="user-plan">Büyüme Planı</div></div>
+        </div>
+      </div>
+    </aside>
+    <main class="main-content">
+      <div class="page-title">Merhaba, Ahmet 👋</div>
+      <div class="page-sub">Bu hafta 18 yeni lead geldi. Son teslimat: 2 gün önce.</div>
+      <div class="alert-info">📬 <span>Bu haftanın lead datası hazırlandı — e-posta adresinize gönderildi ve aşağıdan indirebilirsiniz.</span></div>
+      <div class="stats-row stats-4">
+        <div class="stat-card"><div class="stat-label">Bu Ay Toplam</div><div class="stat-val">72</div><div class="stat-sub">Lead datası</div></div>
+        <div class="stat-card"><div class="stat-label">Bu Hafta</div><div class="stat-val">18</div><div class="stat-sub"><span class="badge badge-active">Teslim edildi</span></div></div>
+        <div class="stat-card"><div class="stat-label">Haftalık Hak</div><div class="stat-val">20</div><div class="stat-sub">Lead / hafta</div></div>
+        <div class="stat-card"><div class="stat-label">Abonelik</div><div class="stat-val" style="font-size:16px">Aktif</div><div class="stat-sub"><span class="badge badge-active">4 ay kaldı</span></div></div>
+      </div>
+      <div class="two-col-lg">
+        <div class="card">
+          <div class="section-title">Teslimat Takvimi</div>
+          <div class="tl-item"><div class="tl-dot done">✓</div><div><div class="tl-title">Hafta 1 — 21 Mart</div><div class="tl-date">Teslim edildi · <span style="color:var(--accent);font-weight:500">20 lead</span></div></div></div>
+          <div class="tl-item"><div class="tl-dot done">✓</div><div><div class="tl-title">Hafta 2 — 28 Mart</div><div class="tl-date">Teslim edildi · <span style="color:var(--accent);font-weight:500">20 lead</span></div></div></div>
+          <div class="tl-item"><div class="tl-dot done">✓</div><div><div class="tl-title">Hafta 3 — 4 Nisan</div><div class="tl-date">Teslim edildi · <span style="color:var(--accent);font-weight:500">14 lead</span></div></div></div>
+          <div class="tl-item"><div class="tl-dot active">📦</div><div><div class="tl-title">Hafta 4 — 11 Nisan</div><div class="tl-date">Hazırlanıyor · <span style="color:var(--warn);font-size:12px;font-weight:500">~2 gün</span></div></div></div>
+          <div class="tl-item"><div class="tl-dot pending">○</div><div><div class="tl-title">Hafta 5 — 18 Nisan</div><div class="tl-date" style="color:var(--ink3)">Planlandı</div></div></div>
+        </div>
+        <div class="card">
+          <div class="section-title">İndirme Merkezi</div>
+          <div class="dl-grid">
+            <div class="dl-card"><div class="dl-week">Hafta 1</div><div class="dl-count">20 <span>lead</span></div><div class="dl-btn">⬇ İndir</div></div>
+            <div class="dl-card"><div class="dl-week">Hafta 2</div><div class="dl-count">20 <span>lead</span></div><div class="dl-btn">⬇ İndir</div></div>
+            <div class="dl-card"><div class="dl-week">Hafta 3</div><div class="dl-count">14 <span>lead</span></div><div class="dl-btn">⬇ İndir</div></div>
+            <div class="dl-card disabled"><div class="dl-week">Hafta 4</div><div class="dl-count" style="font-size:13px">Hazırlanıyor</div><div class="dl-btn" style="color:var(--ink3)">⏳</div></div>
+            <div class="dl-card disabled"><div class="dl-week">Hafta 5</div><div class="dl-count" style="font-size:13px">Planlandı</div><div class="dl-btn" style="color:var(--ink3)">⏳</div></div>
+            <div class="dl-card" style="border-style:dashed;align-items:center;justify-content:center;text-align:center"><div style="font-size:18px">📁</div><div style="font-size:12px;color:var(--ink3)">ZIP İndir</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <div class="section-title" style="margin-bottom:0">Son Leadler — Hafta 3</div>
+          <button class="btn-sm primary">⬇ Excel İndir</button>
+        </div>
+        <table>
+          <thead><tr><th>Ad Soyad</th><th>Şirket</th><th>Telefon</th><th>Ülke</th><th>Sektör</th><th>Görüşme Notu</th><th>Durum</th></tr></thead>
+          <tbody>
+            <tr><td>Mehmet Kara</td><td>Kara İnşaat</td><td>+90 532 111 22 33</td><td>🇹🇷 TR</td><td>Gayrimenkul</td><td style="color:var(--ink3);max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Portföy genişletmek istiyor</td><td><span class="status-dot dot-green"></span>Sıcak</td></tr>
+            <tr><td>Hans Mueller</td><td>Mueller GmbH</td><td>+49 151 234 567</td><td>🇩🇪 DE</td><td>Sigorta</td><td style="color:var(--ink3);max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Kurumsal sigorta teklifi bekliyor</td><td><span class="status-dot dot-green"></span>Sıcak</td></tr>
+            <tr><td>Jan de Vries</td><td>De Vries BV</td><td>+31 6 123 456 78</td><td>🇳🇱 NL</td><td>Lojistik</td><td style="color:var(--ink3);max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Depo çözümü arıyor, acil</td><td><span class="status-dot dot-green"></span>Sıcak</td></tr>
+            <tr><td>Fatma Demir</td><td>Demir Holding</td><td>+90 505 333 44 55</td><td>🇹🇷 TR</td><td>Finans</td><td style="color:var(--ink3);max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Yatırım danışmanlığı arıyor</td><td><span class="status-dot dot-amber"></span>Ilık</td></tr>
+            <tr><td>Ayşe Yıldız</td><td>Yıldız Medikal</td><td>+90 542 777 88 99</td><td>🇹🇷 TR</td><td>Sağlık</td><td style="color:var(--ink3);max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Ekipman finansmanı görüşmek istiyor</td><td><span class="status-dot dot-gray"></span>Soğuk</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ═══════ PAGE: ADMIN ═══════ -->
+<div class="page" id="page-admin">
+  <div class="app-layout admin-sidebar">
+    <aside class="sidebar" style="background:#1a0a3c">
+      <div class="sidebar-logo" onclick="go('admin')" style="border-color:rgba(255,255,255,0.08)">Lead<span>Stream</span></div>
+      <div class="admin-badge-pill">⚙ Admin</div>
+      <nav>
+        <div class="nav-section">Yönetim</div>
+        <div class="nav-item active" style="border-left-color:#7c3aed;background:rgba(124,58,237,0.15)"><span class="nav-icon">📊</span> Genel Bakış</div>
+        <div class="nav-item"><span class="nav-icon">📦</span> Siparişler <span class="nav-badge">5</span></div>
+        <div class="nav-item"><span class="nav-icon">👥</span> Müşteriler</div>
+        <div class="nav-item"><span class="nav-icon">⬆️</span> Lead Yükle</div>
+        <div class="nav-section">Finans</div>
+        <div class="nav-item"><span class="nav-icon">💰</span> Ödemeler</div>
+        <div class="nav-item"><span class="nav-icon">📄</span> Faturalar</div>
+        <div class="nav-section">Sistem</div>
+        <div class="nav-item"><span class="nav-icon">🔔</span> Bildirimler <span class="nav-badge">3</span></div>
+        <div class="nav-item"><span class="nav-icon">⚙️</span> Ayarlar</div>
+      </nav>
+      <div class="sidebar-footer"><div class="user-pill"><div class="user-avatar" style="background:linear-gradient(135deg,#7c3aed,#5b21b6)">AD</div><div><div class="user-name">Admin</div><div class="user-plan">LeadStream</div></div></div></div>
+    </aside>
+    <main class="main-content">
+      <div class="page-title">Admin Paneli</div>
+      <div class="page-sub">Tüm siparişler, müşteriler ve lead yükleme işlemleri.</div>
+      <div class="stats-row stats-4">
+        <div class="stat-card"><div class="stat-label">Aktif Müşteri</div><div class="stat-val">24</div><div class="stat-sub">Bu ay +3 yeni</div></div>
+        <div class="stat-card"><div class="stat-label">Bekleyen Sipariş</div><div class="stat-val" style="color:var(--warn)">5</div><div class="stat-sub">Lead yüklenmeli</div></div>
+        <div class="stat-card"><div class="stat-label">Bu Hafta Yüklenen</div><div class="stat-val">347</div><div class="stat-sub">Lead datası</div></div>
+        <div class="stat-card"><div class="stat-label">Aylık Gelir</div><div class="stat-val" style="font-size:20px">₺318K</div><div class="stat-sub">24 aktif abonelik</div></div>
+      </div>
+      <div class="two-col-lg">
+        <div class="card">
+          <div class="section-title">Lead Yükle</div>
+          <div class="upload-zone" onclick="this.querySelector('input').click()">
+            <input type="file" accept=".xlsx,.csv" style="display:none" onchange="adminFileSelected(this)">
+            <div style="font-size:32px;margin-bottom:8px">📂</div>
+            <div style="font-weight:500;font-size:14px;margin-bottom:4px">Excel veya CSV dosyasını seç</div>
+            <div style="font-size:12px;color:var(--ink3)">ya da buraya sürükle · Maks. 10MB</div>
+          </div>
+          <div id="admin-file-info" style="display:none;padding:10px 12px;background:var(--success-light);border:1px solid #6ee7b7;border-radius:8px;font-size:13px;color:#065f46;margin-bottom:12px">✓ Dosya yüklendi ve hazır</div>
+          <div class="form-row-2">
+            <div class="form-row"><label>Müşteri</label><select><option>Ahmet Yılmaz — Büyüme</option><option>Fatma Çelik — Pro</option><option>Mert Aydın — Başlangıç</option></select></div>
+            <div class="form-row"><label>Hafta</label><select><option>Hafta 4 — 11 Nisan</option><option>Hafta 5 — 18 Nisan</option></select></div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-row"><label>Ülke</label><select><option>🇹🇷 Türkiye</option><option>🇩🇪 Almanya</option><option>🇳🇱 Hollanda</option></select></div>
+            <div class="form-row"><label>Sektör</label><select><option>Tümü</option><option>Sigorta</option><option>Gayrimenkul</option></select></div>
+          </div>
+          <button class="btn-primary-full" style="background:#7c3aed" onmouseover="this.style.background='#6d28d9'" onmouseout="this.style.background='#7c3aed'" onclick="adminUpload(this)">📤 Yükle ve Gönder</button>
+          <div class="success-flash" id="admin-upload-ok">✅ Lead datası yüklendi ve müşteriye gönderildi!</div>
+        </div>
+        <div class="card">
+          <div class="section-title">Bekleyen Görevler</div>
+          <div class="notif-item"><div class="notif-icon notif-amber">⚠️</div><div style="flex:1"><div style="font-size:13px;font-weight:500;margin-bottom:2px">Ahmet Yılmaz — Hafta 4 bekleniyor</div><div style="font-size:12px;color:var(--ink3)">Son tarih: 11 Nisan 2026</div></div><div class="notif-dot"></div></div>
+          <div class="notif-item"><div class="notif-icon notif-amber">⚠️</div><div style="flex:1"><div style="font-size:13px;font-weight:500;margin-bottom:2px">Fatma Çelik — Hafta 4 bekleniyor</div><div style="font-size:12px;color:var(--ink3)">Son tarih: 11 Nisan 2026</div></div><div class="notif-dot"></div></div>
+          <div class="notif-item"><div class="notif-icon notif-blue">🆕</div><div style="flex:1"><div style="font-size:13px;font-weight:500;margin-bottom:2px">Yeni kayıt: Mert Aydın — Başlangıç</div><div style="font-size:12px;color:var(--ink3)">Bugün, 09:42</div></div><div class="notif-dot"></div></div>
+          <div class="notif-item"><div class="notif-icon notif-green">✅</div><div style="flex:1"><div style="font-size:13px;font-weight:500;margin-bottom:2px">Selin Kaya — Ödeme alındı</div><div style="font-size:12px;color:var(--ink3)">Dün · ₺15.000</div></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <div class="section-title" style="margin-bottom:0">Tüm Siparişler</div>
+          <div class="filter-row" style="margin-bottom:0">
+            <div class="filter-chip active" onclick="adminFilter(this,'all')">Tümü</div>
+            <div class="filter-chip" onclick="adminFilter(this,'pending')">Bekleyen</div>
+            <div class="filter-chip" onclick="adminFilter(this,'ready')">Hazır</div>
+            <div class="filter-chip" onclick="adminFilter(this,'done')">Teslim</div>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Müşteri</th><th>Plan</th><th>Hafta</th><th>Ülkeler</th><th>Lead</th><th>Durum</th><th>İşlem</th></tr></thead>
+          <tbody id="admin-table">
+            <tr data-s="pending"><td>Ahmet Yılmaz</td><td>Büyüme</td><td>Hafta 4</td><td>🇹🇷 🇩🇪 🇳🇱</td><td>— / 20</td><td><span class="badge badge-pending">Bekliyor</span></td><td><button class="icon-btn">⬆️</button><button class="icon-btn">👁</button></td></tr>
+            <tr data-s="pending"><td>Fatma Çelik</td><td>Pro</td><td>Hafta 4</td><td>🇹🇷 🇬🇧</td><td>— / 30</td><td><span class="badge badge-pending">Bekliyor</span></td><td><button class="icon-btn">⬆️</button><button class="icon-btn">👁</button></td></tr>
+            <tr data-s="ready"><td>Mert Aydın</td><td>Başlangıç</td><td>Hafta 4</td><td>🇩🇪</td><td>20 / 20</td><td><span class="badge badge-ready">Hazır</span></td><td><button class="icon-btn">📤</button><button class="icon-btn">👁</button></td></tr>
+            <tr data-s="done"><td>Selin Kaya</td><td>Büyüme</td><td>Hafta 3</td><td>🇹🇷 🇫🇷 🇧🇪</td><td>20 / 20</td><td><span class="badge badge-done">Teslim</span></td><td><button class="icon-btn">⬇️</button><button class="icon-btn">👁</button></td></tr>
+            <tr data-s="done"><td>Can Demir</td><td>Pro</td><td>Hafta 3</td><td>🇹🇷 🇦🇪</td><td>30 / 30</td><td><span class="badge badge-done">Teslim</span></td><td><button class="icon-btn">⬇️</button><button class="icon-btn">👁</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ═══════ PAGE: FATURALAR ═══════ -->
+<div class="page" id="page-faturalar">
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-logo" onclick="go('dashboard')">Lead<span>Stream</span></div>
+      <nav>
+        <div class="nav-section">Genel</div>
+        <div class="nav-item" onclick="go('dashboard')"><span class="nav-icon">📊</span> Dashboard</div>
+        <div class="nav-section">Hesap</div>
+        <div class="nav-item" onclick="go('abonelik')"><span class="nav-icon">📋</span> Aboneliğim</div>
+        <div class="nav-item active"><span class="nav-icon">💳</span> Faturalar</div>
+        <div class="nav-item" onclick="go('profil')"><span class="nav-icon">👤</span> Profil & Ayarlar</div>
+        <div class="nav-section">Destek</div>
+        <div class="nav-item" onclick="go('destek')"><span class="nav-icon">💬</span> Destek Talebi</div>
+      </nav>
+      <div class="sidebar-footer"><div class="user-pill" onclick="go('profil')"><div class="user-avatar">AY</div><div><div class="user-name">Ahmet Yılmaz</div><div class="user-plan">Büyüme Planı</div></div></div></div>
+    </aside>
+    <main class="main-content">
+      <div class="page-title">Faturalar</div>
+      <div class="page-sub">Tüm ödeme geçmişiniz ve faturalarınız.</div>
+      <div class="stats-row stats-3">
+        <div class="stat-card"><div class="stat-label">Toplam Ödenen</div><div class="stat-val">₺45.000</div><div class="stat-sub">3 aylık ödeme</div></div>
+        <div class="stat-card"><div class="stat-label">Sonraki Ödeme</div><div class="stat-val">₺18.000</div><div class="stat-sub">15 Nisan 2026 (KDV dahil)</div></div>
+        <div class="stat-card"><div class="stat-label">Kalan Taahhüt</div><div class="stat-val">3 ay</div><div class="stat-sub">Bitiş: 15 Temmuz 2026</div></div>
+      </div>
+      <div class="alert-warn"><span>⚠️ Yaklaşan ödeme: <strong>15 Nisan 2026 — ₺18.000</strong> tahsil edilecek.</span><button class="btn-sm">Yönet</button></div>
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <div class="section-title" style="margin-bottom:0">Ödeme Geçmişi</div>
+          <button class="btn-sm">⬇ Tümünü İndir</button>
+        </div>
+        <table>
+          <thead><tr><th>Fatura No</th><th>Tarih</th><th>Açıklama</th><th>Tutar</th><th>Durum</th><th>PDF</th></tr></thead>
+          <tbody>
+            <tr><td>#INV-0045</td><td>15 Mar 2026</td><td>Büyüme Planı — Mart 2026</td><td>₺18.000</td><td><span class="badge badge-paid">✓ Ödendi</span></td><td><button class="btn-sm" style="padding:4px 10px;font-size:12px">PDF</button></td></tr>
+            <tr><td>#INV-0032</td><td>15 Şub 2026</td><td>Büyüme Planı — Şubat 2026</td><td>₺18.000</td><td><span class="badge badge-paid">✓ Ödendi</span></td><td><button class="btn-sm" style="padding:4px 10px;font-size:12px">PDF</button></td></tr>
+            <tr><td>#INV-0021</td><td>15 Oca 2026</td><td>Büyüme Planı — Ocak 2026</td><td>₺18.000</td><td><span class="badge badge-paid">✓ Ödendi</span></td><td><button class="btn-sm" style="padding:4px 10px;font-size:12px">PDF</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="section-title">Kayıtlı Kart</div>
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between">
+          <div style="display:flex;align-items:center;gap:14px">
+            <div style="width:44px;height:28px;background:linear-gradient(135deg,#fbbf24,#f59e0b);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:white">VISA</div>
+            <div><div style="font-size:14px;font-weight:500">•••• •••• •••• 4242</div><div style="font-size:12px;color:var(--ink3)">Son kullanma: 08/2028 · Ahmet Yılmaz</div></div>
+          </div>
+          <div style="display:flex;gap:8px"><button class="btn-sm">Değiştir</button><button class="btn-sm danger">Kaldır</button></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ═══════ PAGE: PROFIL ═══════ -->
+<div class="page" id="page-profil">
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-logo" onclick="go('dashboard')">Lead<span>Stream</span></div>
+      <nav>
+        <div class="nav-section">Genel</div>
+        <div class="nav-item" onclick="go('dashboard')"><span class="nav-icon">📊</span> Dashboard</div>
+        <div class="nav-section">Hesap</div>
+        <div class="nav-item" onclick="go('abonelik')"><span class="nav-icon">📋</span> Aboneliğim</div>
+        <div class="nav-item" onclick="go('faturalar')"><span class="nav-icon">💳</span> Faturalar</div>
+        <div class="nav-item active"><span class="nav-icon">👤</span> Profil & Ayarlar</div>
+        <div class="nav-section">Destek</div>
+        <div class="nav-item" onclick="go('destek')"><span class="nav-icon">💬</span> Destek Talebi</div>
+      </nav>
+      <div class="sidebar-footer"><div class="user-pill"><div class="user-avatar">AY</div><div><div class="user-name">Ahmet Yılmaz</div><div class="user-plan">Büyüme Planı</div></div></div></div>
+    </aside>
+    <main class="main-content">
+      <div class="page-title">Profil & Ayarlar</div>
+      <div class="page-sub">Hesap bilgilerinizi ve tercihlerinizi yönetin.</div>
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab('pp','profil',this)">Profil</div>
+        <div class="tab" onclick="switchTab('pp','bildirim',this)">Bildirimler</div>
+        <div class="tab" onclick="switchTab('pp','guvenlik',this)">Güvenlik</div>
+        <div class="tab" onclick="switchTab('pp','hesap',this)">Hesap</div>
+      </div>
+      <div class="tab-panel active" id="pp-profil">
+        <div class="card">
+          <div class="avatar-row">
+            <div class="big-avatar">AY</div>
+            <div><h3 style="font-family:'Syne',sans-serif;font-weight:700;font-size:18px;margin-bottom:4px">Ahmet Yılmaz</h3><p style="font-size:13px;color:var(--ink3);margin-bottom:10px"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="f2939a9f9786b2819b80999786dc919d9f">[email&#160;protected]</a> · Büyüme Planı</p><button class="btn-sm">📷 Fotoğraf Değiştir</button></div>
+          </div>
+          <div class="section-title">Kişisel Bilgiler</div>
+          <div class="form-row-2"><div class="form-row"><label>Ad</label><input value="Ahmet"></div><div class="form-row"><label>Soyad</label><input value="Yılmaz"></div></div>
+          <div class="form-row"><label>E-posta</label><input type="email" value="ahmet@sirket.com"></div>
+          <div class="form-row"><label>Telefon</label><input type="tel" value="+90 532 111 22 33"></div>
+          <div class="form-row"><label>Şirket</label><input value="Yılmaz Sigorta Ltd."></div>
+          <div style="display:flex;align-items:center;gap:12px;margin-top:4px">
+            <button class="btn-sm primary" onclick="flashSave('p-save')">💾 Kaydet</button>
+            <span class="success-flash" id="p-save" style="margin-top:0">✅ Kaydedildi</span>
+          </div>
+        </div>
+      </div>
+      <div class="tab-panel" id="pp-bildirim">
+        <div class="card">
+          <div class="section-title">E-posta Bildirimleri</div>
+          <div class="notif-row"><div class="notif-info"><h4>Lead datası teslim edildi</h4><p>Haftalık data hazır olduğunda e-posta al</p></div><div class="toggle on" onclick="this.classList.toggle('on')"><div class="toggle-thumb"></div></div></div>
+          <div class="notif-row"><div class="notif-info"><h4>Ödeme hatırlatması</h4><p>Aylık ödeme tarihinden 3 gün önce</p></div><div class="toggle on" onclick="this.classList.toggle('on')"><div class="toggle-thumb"></div></div></div>
+          <div class="notif-row"><div class="notif-info"><h4>Abonelik yenileme</h4><p>Taahhüt süresi dolmadan 30 gün önce</p></div><div class="toggle on" onclick="this.classList.toggle('on')"><div class="toggle-thumb"></div></div></div>
+          <div class="notif-row"><div class="notif-info"><h4>Sistem duyuruları</h4><p>Bakım ve güncelleme bildirimleri</p></div><div class="toggle" onclick="this.classList.toggle('on')"><div class="toggle-thumb"></div></div></div>
+          <div class="notif-row"><div class="notif-info"><h4>Kampanya ve teklifler</h4><p>Özel fırsatlar ve plan teklifleri</p></div><div class="toggle" onclick="this.classList.toggle('on')"><div class="toggle-thumb"></div></div></div>
+        </div>
+        <button class="btn-sm primary" onclick="flashSave('b-save')">💾 Kaydet</button>
+        <span class="success-flash" id="b-save" style="display:inline-flex;margin-left:10px">✅ Kaydedildi</span>
+      </div>
+      <div class="tab-panel" id="pp-guvenlik">
+        <div class="card">
+          <div class="section-title">Şifre Değiştir</div>
+          <div class="form-row"><label>Mevcut Şifre</label><input type="password" placeholder="••••••••"></div>
+          <div class="form-row"><label>Yeni Şifre</label><input type="password" placeholder="En az 8 karakter"></div>
+          <div class="form-row"><label>Tekrar</label><input type="password" placeholder="••••••••"></div>
+          <button class="btn-sm primary" onclick="flashSave('g-save')">🔐 Güncelle</button>
+          <span class="success-flash" id="g-save" style="display:inline-flex;margin-left:10px">✅ Güncellendi</span>
+        </div>
+        <div class="card">
+          <div class="section-title">Güvenlik Durumu</div>
+          <div class="security-item"><div class="sec-left"><h4>İki Faktörlü Doğrulama</h4><p>Hesabınızı ekstra koruma altına alın</p></div><div style="display:flex;gap:8px;align-items:center"><span class="sec-badge badge-off">Kapalı</span><button class="btn-sm">Etkinleştir</button></div></div>
+          <div class="security-item"><div class="sec-left"><h4>Aktif Oturum</h4><p>Chrome · İstanbul, TR · Şu an aktif</p></div><button class="btn-sm danger" onclick="go('login')">Çıkış Yap</button></div>
+          <div class="security-item"><div class="sec-left"><h4>Son Giriş</h4><p>27 Mart 2026, 09:42 · İstanbul</p></div><span class="sec-badge badge-on">Güvenli</span></div>
+        </div>
+      </div>
+      <div class="tab-panel" id="pp-hesap">
+        <div class="card">
+          <div class="section-title">Hesap Bilgileri</div>
+          <div class="info-grid">
+            <div class="info-cell"><div class="info-label">Hesap ID</div><div class="info-val">#LS-00247</div></div>
+            <div class="info-cell"><div class="info-label">Kayıt Tarihi</div><div class="info-val">15 Ocak 2026</div></div>
+            <div class="info-cell"><div class="info-label">Aktif Plan</div><div class="info-val">Büyüme — ₺15.000/ay</div></div>
+            <div class="info-cell"><div class="info-label">Taahhüt Bitiş</div><div class="info-val">15 Temmuz 2026</div></div>
+            <div class="info-cell"><div class="info-label">Toplam Lead</div><div class="info-val">234 adet</div></div>
+            <div class="info-cell"><div class="info-label">Toplam Ödeme</div><div class="info-val">₺45.000</div></div>
+          </div>
+        </div>
+        <div class="danger-zone"><div class="danger-zone-title">⚠️ Tehlikeli Bölge</div><div class="danger-zone-text">Hesabınızı silmek tüm verilerinizi kalıcı olarak siler. Aktif taahhüdünüz varsa hesap silinemez.</div><button class="btn-sm danger">Hesabı Sil</button></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ═══════ PAGE: DESTEK ═══════ -->
+<div class="page" id="page-destek">
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-logo" onclick="go('dashboard')">Lead<span>Stream</span></div>
+      <nav>
+        <div class="nav-section">Genel</div>
+        <div class="nav-item" onclick="go('dashboard')"><span class="nav-icon">📊</span> Dashboard</div>
+        <div class="nav-section">Hesap</div>
+        <div class="nav-item" onclick="go('abonelik')"><span class="nav-icon">📋</span> Aboneliğim</div>
+        <div class="nav-item" onclick="go('faturalar')"><span class="nav-icon">💳</span> Faturalar</div>
+        <div class="nav-item" onclick="go('profil')"><span class="nav-icon">👤</span> Profil & Ayarlar</div>
+        <div class="nav-section">Destek</div>
+        <div class="nav-item active"><span class="nav-icon">💬</span> Destek Talebi</div>
+      </nav>
+      <div class="sidebar-footer"><div class="user-pill" onclick="go('profil')"><div class="user-avatar">AY</div><div><div class="user-name">Ahmet Yılmaz</div><div class="user-plan">Büyüme Planı</div></div></div></div>
+    </aside>
+    <main class="main-content">
+      <div class="page-title">Destek Merkezi</div>
+      <div class="page-sub">Size yardımcı olmak için buradayız. Genellikle 1 iş günü içinde yanıt veririz.</div>
+      <div class="two-col-lg">
+        <div>
+          <div class="card">
+            <div class="section-title">Yeni Destek Talebi</div>
+            <div class="form-row"><label>Konu</label><select><option>Seçin...</option><option>Lead datası teslim edilmedi</option><option>Veri kalitesi sorunu</option><option>Ödeme / fatura</option><option>Bölge değişikliği</option><option>Teknik sorun</option><option>Diğer</option></select></div>
+            <div class="form-row"><label>Öncelik</label>
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+                <div class="chip" onclick="document.querySelectorAll('.pri-chip').forEach(c=>c.classList.remove('selected'));this.classList.add('selected')" style="font-size:12px" class="pri-chip">🟢 Normal<br><span style="font-size:10px;color:var(--ink3)">1–2 gün</span></div>
+                <div class="chip selected pri-chip" onclick="document.querySelectorAll('.pri-chip').forEach(c=>c.classList.remove('selected'));this.classList.add('selected')" style="font-size:12px">🟡 Acil<br><span style="font-size:10px">4–8 saat</span></div>
+                <div class="chip pri-chip" onclick="document.querySelectorAll('.pri-chip').forEach(c=>c.classList.remove('selected'));this.classList.add('selected')" style="font-size:12px">🔴 Kritik<br><span style="font-size:10px;color:var(--ink3)">1–2 saat</span></div>
+              </div>
+            </div>
+            <div class="form-row"><label>Mesaj</label><textarea placeholder="Sorununuzu detaylı anlatın..."></textarea></div>
+            <button class="btn-primary-full" onclick="submitTicket()">📨 Talebi Gönder</button>
+            <div class="success-flash" id="ticket-ok">✅ Talebiniz alındı! Takip no: <strong>#TKT-0089</strong></div>
+          </div>
+          <div class="card">
+            <div class="section-title">Geçmiş Taleplerim</div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--bg)"><div><div style="font-size:13px;font-weight:500;margin-bottom:2px">Lead datası gecikti</div><div style="font-size:11px;color:var(--ink3)">#TKT-0072 · 14 Mart 2026</div></div><span class="badge badge-paid">Çözüldü</span></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--bg)"><div><div style="font-size:13px;font-weight:500;margin-bottom:2px">Fatura PDF sorunu</div><div style="font-size:11px;color:var(--ink3)">#TKT-0058 · 28 Şubat 2026</div></div><span class="badge badge-paid">Çözüldü</span></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="section-title">Hızlı İletişim</div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--border);border-radius:10px;background:var(--bg)"><div style="width:38px;height:38px;border-radius:8px;background:var(--white);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:16px">📧</div><div><div style="font-size:13px;font-weight:500">E-posta</div><div style="font-size:12px;color:var(--ink3)"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="2440415750414f64484145405750564145490a474b49">[email&#160;protected]</a></div></div></div>
+              <div style="display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--border);border-radius:10px;background:var(--bg)"><div style="width:38px;height:38px;border-radius:8px;background:var(--white);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:16px">💬</div><div><div style="font-size:13px;font-weight:500">WhatsApp</div><div style="font-size:12px;color:var(--ink3)">+90 532 000 00 00</div></div></div>
+              <div style="display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--border);border-radius:10px;background:var(--bg)"><div style="width:38px;height:38px;border-radius:8px;background:var(--white);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:16px">📞</div><div><div style="font-size:13px;font-weight:500">Telefon</div><div style="font-size:12px;color:var(--ink3)">0850 000 00 00 · Pzt–Cum 09–18</div></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="section-title">SSS</div>
+            <div class="faq-item"><div class="faq-q" onclick="this.parentElement.classList.toggle('open')">Data ne zaman gelir? <span class="faq-arr">+</span></div><div class="faq-a">Her hafta Pazartesi sabahı e-posta ve dashboard'a teslim edilir.</div></div>
+            <div class="faq-item"><div class="faq-q" onclick="this.parentElement.classList.toggle('open')">Bölgemi değiştirebilir miyim? <span class="faq-arr">+</span></div><div class="faq-a">Evet, abonelik yönetimi sayfasından her ay değiştirebilirsiniz.</div></div>
+            <div class="faq-item"><div class="faq-q" onclick="this.parentElement.classList.toggle('open')">Lead kalitesinden memnun değilsem? <span class="faq-arr">+</span></div><div class="faq-a">Destek talebi açın. Uygun durumlarda telafi lead gönderilir.</div></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ═══════ PAGE: ABONELİK ═══════ -->
+<div class="page" id="page-abonelik">
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-logo" onclick="go('dashboard')">Lead<span>Stream</span></div>
+      <nav>
+        <div class="nav-section">Genel</div>
+        <div class="nav-item" onclick="go('dashboard')"><span class="nav-icon">📊</span> Dashboard</div>
+        <div class="nav-section">Hesap</div>
+        <div class="nav-item active"><span class="nav-icon">📋</span> Aboneliğim</div>
+        <div class="nav-item active" style="border-left-color:#5b7fff;background:rgba(91,127,255,0.12)"><span class="nav-icon">🌍</span> Bölge & Sektör</div>
+        <div class="nav-item" onclick="go('faturalar')"><span class="nav-icon">💳</span> Faturalar</div>
+        <div class="nav-item" onclick="go('profil')"><span class="nav-icon">👤</span> Profil & Ayarlar</div>
+        <div class="nav-section">Destek</div>
+        <div class="nav-item" onclick="go('destek')"><span class="nav-icon">💬</span> Destek Talebi</div>
+      </nav>
+      <div class="sidebar-footer"><div class="user-pill" onclick="go('profil')"><div class="user-avatar">AY</div><div><div class="user-name">Ahmet Yılmaz</div><div class="user-plan">Büyüme Planı</div></div></div></div>
+    </aside>
+    <main class="main-content">
+      <div class="page-title">Abonelik Yönetimi</div>
+      <div class="page-sub">Plan detaylarınızı, ülke ve sektör seçimlerinizi yönetin.</div>
+      <div style="background:var(--ink);border-radius:14px;padding:22px 26px;display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+        <div><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:20px;color:white;margin-bottom:4px">Büyüme Planı</div><div style="font-size:13px;color:rgba(255,255,255,0.4)">15 Ocak – 15 Temmuz 2026 · 4 ay kaldı</div></div>
+        <div style="display:flex;gap:24px">
+          <div style="text-align:center"><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:20px;color:white">₺15K</div><div style="font-size:11px;color:rgba(255,255,255,0.4)">Aylık</div></div>
+          <div style="text-align:center"><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:20px;color:white">20</div><div style="font-size:11px;color:rgba(255,255,255,0.4)">Lead/Hafta</div></div>
+          <div style="text-align:center"><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:20px;color:white">3</div><div style="font-size:11px;color:rgba(255,255,255,0.4)">Ülke</div></div>
+        </div>
+        <button class="btn-sm primary">⬆ Pro'ya Geç</button>
+      </div>
+      <div class="alert-info">ℹ️ <span>Ülke ve sektör değişiklikleriniz <strong>bir sonraki hafta döngüsünden</strong> (Pazartesi) itibaren geçerli olur.</span></div>
+      <div class="two-col">
+        <div class="card">
+          <div class="section-title">Ülke Seçimi</div>
+          <div class="counter-bar"><span><span class="counter-used" id="ab-cnt">2</span> ülke seçildi</span><span style="font-size:12px;color:var(--ink3)">Maks. 3</span></div>
+          <div class="chip-grid">
+            <div class="chip selected" onclick="abToggle(this)">🇹🇷 Türkiye</div>
+            <div class="chip selected" onclick="abToggle(this)">🇩🇪 Almanya</div>
+            <div class="chip" onclick="abToggle(this)">🇳🇱 Hollanda</div>
+            <div class="chip" onclick="abToggle(this)">🇬🇧 İngiltere</div>
+            <div class="chip" onclick="abToggle(this)">🇫🇷 Fransa</div>
+            <div class="chip" onclick="abToggle(this)">🇧🇪 Belçika</div>
+            <div class="chip" onclick="abToggle(this)">🇦🇹 Avusturya</div>
+            <div class="chip" onclick="abToggle(this)">🇨🇭 İsviçre</div>
+            <div class="chip" onclick="abToggle(this)">🇸🇦 S. Arabistan</div>
+            <div class="chip" onclick="abToggle(this)">🇦🇪 BAE</div>
+            <div class="chip" onclick="abToggle(this)">🇺🇸 ABD</div>
+            <div class="chip" onclick="abToggle(this)">🇦🇺 Avustralya</div>
+          </div>
+          <button class="btn-primary-full" onclick="flashSave('ab-save')">💾 Ülkeleri Kaydet</button>
+          <div class="success-flash" id="ab-save">✅ Ülke tercihleri güncellendi! Pazartesi geçerli olur.</div>
+        </div>
+        <div class="card">
+          <div class="section-title">Sektör Seçimi</div>
+          <div style="font-size:12px;color:var(--ink3);margin-bottom:12px">Birden fazla seçebilirsiniz</div>
+          <div class="chip-grid">
+            <div class="chip selected" onclick="this.classList.toggle('selected')">Sigorta</div>
+            <div class="chip" onclick="this.classList.toggle('selected')">Finans</div>
+            <div class="chip" onclick="this.classList.toggle('selected')">Gayrimenkul</div>
+            <div class="chip" onclick="this.classList.toggle('selected')">Sağlık</div>
+            <div class="chip" onclick="this.classList.toggle('selected')">Eğitim</div>
+            <div class="chip" onclick="this.classList.toggle('selected')">Teknoloji</div>
+            <div class="chip" onclick="this.classList.toggle('selected')">Lojistik</div>
+            <div class="chip" onclick="this.classList.toggle('selected')">Tüm Sektörler</div>
+          </div>
+          <button class="btn-primary-full" onclick="flashSave('sek-save')">💾 Sektörleri Kaydet</button>
+          <div class="success-flash" id="sek-save">✅ Sektör tercihleri güncellendi!</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title">Taahhüt Takvimi</div>
+        <div style="display:flex;gap:0">
+          <div style="flex:1;text-align:center;position:relative">
+            <div style="position:absolute;top:13px;left:60%;width:80%;height:2px;background:var(--success)"></div>
+            <div style="width:26px;height:26px;border-radius:50%;background:var(--success);border:2px solid var(--success);display:flex;align-items:center;justify-content:center;font-size:11px;color:white;margin:0 auto 6px;position:relative;z-index:1">✓</div>
+            <div style="font-size:11px;color:var(--success);font-weight:500">Oca 2026<br>Başlangıç</div>
+          </div>
+          <div style="flex:1;text-align:center;position:relative">
+            <div style="position:absolute;top:13px;left:60%;width:80%;height:2px;background:var(--success)"></div>
+            <div style="width:26px;height:26px;border-radius:50%;background:var(--success);border:2px solid var(--success);display:flex;align-items:center;justify-content:center;font-size:11px;color:white;margin:0 auto 6px;position:relative;z-index:1">✓</div>
+            <div style="font-size:11px;color:var(--success);font-weight:500">Şub 2026<br>Ödendi</div>
+          </div>
+          <div style="flex:1;text-align:center;position:relative">
+            <div style="position:absolute;top:13px;left:60%;width:80%;height:2px;background:var(--success)"></div>
+            <div style="width:26px;height:26px;border-radius:50%;background:var(--success);border:2px solid var(--success);display:flex;align-items:center;justify-content:center;font-size:11px;color:white;margin:0 auto 6px;position:relative;z-index:1">✓</div>
+            <div style="font-size:11px;color:var(--success);font-weight:500">Mar 2026<br>Ödendi</div>
+          </div>
+          <div style="flex:1;text-align:center;position:relative">
+            <div style="position:absolute;top:13px;left:60%;width:80%;height:2px;background:var(--border)"></div>
+            <div style="width:26px;height:26px;border-radius:50%;background:var(--accent-light);border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;margin:0 auto 6px;position:relative;z-index:1">●</div>
+            <div style="font-size:11px;color:var(--accent);font-weight:600">Nis 2026<br>Şu an</div>
+          </div>
+          <div style="flex:1;text-align:center;position:relative">
+            <div style="position:absolute;top:13px;left:60%;width:80%;height:2px;background:var(--border)"></div>
+            <div style="width:26px;height:26px;border-radius:50%;background:var(--white);border:2px solid var(--border);margin:0 auto 6px;position:relative;z-index:1"></div>
+            <div style="font-size:11px;color:var(--ink3)">May 2026</div>
+          </div>
+          <div style="flex:1;text-align:center;position:relative">
+            <div style="position:absolute;top:13px;left:60%;width:80%;height:2px;background:var(--border)"></div>
+            <div style="width:26px;height:26px;border-radius:50%;background:var(--white);border:2px solid var(--border);margin:0 auto 6px;position:relative;z-index:1"></div>
+            <div style="font-size:11px;color:var(--ink3)">Haz 2026</div>
+          </div>
+          <div style="flex:1;text-align:center">
+            <div style="width:26px;height:26px;border-radius:50%;background:var(--white);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:13px;margin:0 auto 6px;position:relative;z-index:1">🏁</div>
+            <div style="font-size:11px;color:var(--ink3)">Tem 2026<br>Bitiş</div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ═══════ PAGE: PRICING ═══════ -->
+<div class="page" id="page-pricing">
+  <div class="topbar">
+    <div class="topbar-logo" onclick="go('pricing')">Lead<span style="color:var(--accent)">Stream</span></div>
+    <div class="topbar-right">
+      <span onclick="go('pricing')" style="color:var(--ink);font-weight:600">Fiyatlar</span>
+      <span onclick="go('login')">Giriş yap</span>
+      <button class="btn-sm primary" onclick="go('register')">Hemen Başla →</button>
+    </div>
+  </div>
+  <div class="pricing-hero">
+    <div class="eyebrow">Şeffaf Fiyatlandırma</div>
+    <h1 class="pricing-title">Hazır müşteri datası,<br><em>haftaya hemen</em></h1>
+    <p class="pricing-sub">Görüşme notlarıyla birlikte haftalık lead datası — istediğiniz ülke ve sektörde.</p>
+    <div class="billing-toggle">
+      <span>Aylık</span>
+      <div class="toggle-track" id="bill-toggle" onclick="toggleBilling()"><div class="toggle-th"></div></div>
+      <span>Yıllık <span class="discount-pill">%15 indirim</span></span>
+    </div>
+  </div>
+  <div class="pricing-cards">
+    <div class="p-card">
+      <div class="p-name">Başlangıç</div>
+      <div class="p-tagline">Küçük ekipler için giriş noktası</div>
+      <div class="p-price" id="pp-start">₺10.000</div>
+      <div class="p-period">/ ay</div>
+      <div class="p-annual" id="pd-start"></div>
+      <div class="p-divider"></div>
+      <ul class="p-feats">
+        <li><span class="p-check">✓</span> 20 lead / hafta</li>
+        <li><span class="p-check">✓</span> Sınırsız ülke seçimi</li>
+        <li><span class="p-check">✓</span> Görüşme notları dahil</li>
+        <li><span class="p-check">✓</span> E-posta + platform teslimi</li>
+        <li><span class="p-check">✓</span> Excel & CSV formatı</li>
+      </ul>
+      <button class="p-cta" onclick="go('register')">Başlangıç Seç</button>
+    </div>
+    <div class="p-card featured">
+      <div class="p-pop-tag">En Çok Tercih Edilen</div>
+      <div class="p-name">Büyüme</div>
+      <div class="p-tagline">Büyüyen satış ekipleri için</div>
+      <div class="p-price" id="pp-growth">₺15.000</div>
+      <div class="p-period">/ ay</div>
+      <div class="p-annual" id="pd-growth"></div>
+      <div class="p-divider"></div>
+      <ul class="p-feats">
+        <li><span class="p-check">✓</span> 20 lead / hafta</li>
+        <li><span class="p-check">✓</span> 3 ülke seçimi</li>
+        <li><span class="p-check">✓</span> Sektör filtresi</li>
+        <li><span class="p-check">✓</span> Görüşme notları dahil</li>
+        <li><span class="p-check">✓</span> E-posta + platform teslimi</li>
+      </ul>
+      <button class="p-cta" onclick="go('register')">Büyüme Seç</button>
+    </div>
+    <div class="p-card">
+      <div class="p-name">Pro</div>
+      <div class="p-tagline">Tam güç — sınır tanımayan operasyon</div>
+      <div class="p-price" id="pp-pro">₺20.000</div>
+      <div class="p-period">/ ay</div>
+      <div class="p-annual" id="pd-pro"></div>
+      <div class="p-divider"></div>
+      <ul class="p-feats">
+        <li><span class="p-check">✓</span> 30 lead / hafta</li>
+        <li><span class="p-check">✓</span> Sınırsız ülke seçimi</li>
+        <li><span class="p-check">✓</span> Sınırsız sektör filtresi</li>
+        <li><span class="p-check">✓</span> Öncelikli destek</li>
+        <li><span class="p-check">✓</span> Özel raporlama paneli</li>
+      </ul>
+      <button class="p-cta" onclick="go('register')">Pro Seç</button>
+    </div>
+  </div>
+  <div class="commit-msg">ℹ️ Tüm planlar <strong>minimum 6 aylık taahhüt</strong> gerektirir. Aylık ödeme yapılır.</div>
+  <div class="faq-wrap">
+    <div class="faq-title">Sık Sorulan Sorular</div>
+    <div class="faq-item"><div class="faq-q" onclick="this.parentElement.classList.toggle('open')">Lead verisi nasıl teslim ediliyor? <span class="faq-arr">+</span></div><div class="faq-a">Her hafta belirlenen gün e-posta adresinize Excel dosyası gönderilir ve dashboard'unuzda indirilmeye hazır hale gelir.</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="this.parentElement.classList.toggle('open')">6 ay taahhüt neden gerekli? <span class="faq-arr">+</span></div><div class="faq-a">Kaliteli lead datası toplanması ciddi bir operasyon gerektirir. 6 aylık taahhüt size tutarlı kalitede veri sunmamızı sağlar.</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="this.parentElement.classList.toggle('open')">Planımı yükseltebilir miyim? <span class="faq-arr">+</span></div><div class="faq-a">Evet, istediğiniz zaman daha yüksek bir plana geçebilirsiniz. Fark tutarı aylık olarak tahsil edilir.</div></div>
+    <div class="faq-item"><div class="faq-q" onclick="this.parentElement.classList.toggle('open')">Görüşme notları ne anlama geliyor? <span class="faq-arr">+</span></div><div class="faq-a">Telemarketing ekibimizin yaptığı ön görüşmede aldığı notlardır. "Portföy genişletmek istiyor" gibi bilgiler içerir — siz aramadan önce hazırlıklı olursunuz.</div></div>
+  </div>
+  <div class="cta-banner">
+    <div class="cta-banner-title">Hafta içi başlamak ister misiniz?</div>
+    <div class="cta-banner-sub">5 dakikada kayıt olun. İlk leadler 3–5 iş günü içinde gelir.</div>
+    <div class="cta-btns">
+      <button class="cta-btn-p" onclick="go('register')">Hemen Başla →</button>
+      <button class="cta-btn-o" onclick="go('destek')">Demo İste</button>
+    </div>
+  </div>
+</div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// ─── ROUTER ───
+function go(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const el = document.getElementById('page-' + page);
+  if (el) { el.classList.add('active'); el.classList.add('fade-in'); setTimeout(() => el.classList.remove('fade-in'), 400); }
+  window.scrollTo(0, 0);
+}
+
+// ─── LOGIN ───
+function doLogin() {
+  const email = document.getElementById('li-email').value;
+  const pw = document.getElementById('li-pw').value;
+  const err = document.getElementById('login-err');
+  const btn = document.getElementById('li-btn');
+  err.style.display = 'none';
+  if (!email || !pw) { err.style.display = 'block'; err.textContent = 'Lütfen tüm alanları doldurun.'; return; }
+  btn.textContent = '⏳ Giriş yapılıyor...'; btn.disabled = true;
+  setTimeout(() => {
+    if (email === 'demo@leadstream.com' && pw === 'demo1234') { go('dashboard'); }
+    else { err.style.display = 'block'; err.textContent = 'E-posta veya şifre hatalı.'; btn.textContent = 'Giriş Yap →'; btn.disabled = false; }
+  }, 1000);
+}
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && document.getElementById('page-login').classList.contains('active')) doLogin(); });
+
+// ─── REGISTER STEPS ───
+let selPlanId = 'growth';
+let regCountries = 0;
+const planCfg = { start: { limit: 99, sector: false }, growth: { limit: 3, sector: true }, pro: { limit: 99, sector: true } };
+const planNames = { start: 'Başlangıç — ₺10.000/ay', growth: 'Büyüme — ₺15.000/ay', pro: 'Pro — ₺20.000/ay' };
+
+function regStep(n) {
+  document.querySelectorAll('.reg-screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('rs-' + n).classList.add('active');
+  for (let i = 1; i <= 4; i++) {
+    const s = document.getElementById('rs' + i), l = document.getElementById('rl' + (i-1));
+    if (!s) continue;
+    s.classList.remove('active', 'done');
+    if (i < n) s.classList.add('done');
+    else if (i === n) s.classList.add('active');
+    if (l) l.classList.toggle('done', i <= n);
+  }
+  if (n === 4) document.getElementById('sum-plan').textContent = planNames[selPlanId];
+  window.scrollTo(0, 0);
+}
+
+function selPlan(id) {
+  selPlanId = id;
+  document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('sel'));
+  document.getElementById('pc-' + id).classList.add('sel');
+  const cfg = planCfg[id];
+  const limitLabel = cfg.limit === 99 ? '(sınırsız)' : '(maks. ' + cfg.limit + ')';
+  document.getElementById('rs3-limit').textContent = limitLabel;
+  document.getElementById('rs3-sector-wrap').style.display = cfg.sector ? 'block' : 'none';
+  const hints = { start: 'Başlangıç planında <strong>sınırsız ülke</strong> seçebilirsiniz.', growth: 'Büyüme planında <strong>3 ülke</strong> ve sektör seçebilirsiniz.', pro: 'Pro planında <strong>sınırsız ülke</strong> ve sektör seçebilirsiniz.' };
+  document.getElementById('rs3-hint').innerHTML = hints[id];
+  regCountries = 0;
+  document.querySelectorAll('#rs3-countries .chip').forEach(c => c.classList.remove('selected'));
+  updateRegCounter();
+}
+
+function toggleReg(el, type) {
+  const limit = planCfg[selPlanId].limit;
+  if (el.classList.contains('selected')) { el.classList.remove('selected'); regCountries--; }
+  else {
+    if (regCountries >= limit) { el.animate([{transform:'translateX(-3px)'},{transform:'translateX(3px)'},{transform:'translateX(0)'}],{duration:250}); return; }
+    el.classList.add('selected'); regCountries++;
+  }
+  updateRegCounter();
+}
+
+function updateRegCounter() {
+  const limit = planCfg[selPlanId].limit;
+  const display = limit === 99 ? '' : ' / ' + limit;
+  document.getElementById('rs3-counter').innerHTML = '<strong style="color:var(--accent)">' + regCountries + '</strong>' + display + ' ülke seçildi';
+  document.getElementById('rs3-btn').disabled = regCountries === 0;
+}
+
+// ─── ADMIN ───
+function adminFileSelected(input) {
+  if (input.files.length) document.getElementById('admin-file-info').style.display = 'block';
+}
+function adminUpload(btn) {
+  btn.textContent = '⏳ Yükleniyor...'; btn.disabled = true;
+  setTimeout(() => {
+    btn.textContent = '📤 Yükle ve Gönder'; btn.disabled = false;
+    const ok = document.getElementById('admin-upload-ok');
+    ok.style.display = 'block'; setTimeout(() => ok.style.display = 'none', 3000);
+  }, 1200);
+}
+function adminFilter(chip, status) {
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  document.querySelectorAll('#admin-table tr').forEach(r => r.style.display = (status === 'all' || r.dataset.s === status) ? '' : 'none');
+}
+
+// ─── PROFIL TABS ───
+function switchTab(prefix, id, el) {
+  el.closest('.main-content').querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.closest('.main-content').querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById(prefix + '-' + id).classList.add('active');
+}
+
+// ─── FLASH SAVE ───
+function flashSave(id) {
+  const el = document.getElementById(id);
+  el.style.display = 'block'; setTimeout(() => el.style.display = 'none', 2500);
+}
+
+// ─── PRICING BILLING TOGGLE ───
+let isAnnual = false;
+const basePrices = { start: 10000, growth: 15000, pro: 20000 };
+function toggleBilling() {
+  isAnnual = !isAnnual;
+  document.getElementById('bill-toggle').classList.toggle('on', isAnnual);
+  ['start','growth','pro'].forEach(p => {
+    const v = isAnnual ? Math.round(basePrices[p] * 0.85) : basePrices[p];
+    document.getElementById('pp-' + p).textContent = '₺' + v.toLocaleString('tr-TR');
+    document.getElementById('pd-' + p).textContent = isAnnual ? '₺' + Math.round(v * 12).toLocaleString('tr-TR') + ' / yıl · %15 tasarruf' : '';
+  });
+}
+
+// ─── ABONELİK ───
+let abCount = 2;
+function abToggle(el) {
+  const max = 3;
+  if (el.classList.contains('selected')) { el.classList.remove('selected'); abCount--; }
+  else { if (abCount >= max) { el.animate([{transform:'translateX(-3px)'},{transform:'translateX(3px)'},{transform:'translateX(0)'}],{duratio
